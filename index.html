@@ -1,368 +1,245 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <meta name="color-scheme" content="dark light" />
-  <title>Календарь месячных — простой</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>График сотрудников</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
   <style>
-    :root{
-      --bg:#0b0d10;
-      --card:#12161c;
-      --line:rgba(255,255,255,.10);
-      --text:#fff;
-      --muted:rgba(255,255,255,.65);
-      --muted2:rgba(255,255,255,.45);
-      --accent:#7dd3fc;
-      --danger:#fb7185;
-      --ok:#34d399;
-      --shadow: 0 12px 30px rgba(0,0,0,.35);
-      --r:18px;
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
     }
-    @media (prefers-color-scheme: light){
-      :root{
-        --bg:#f6f7fb;
-        --card:#ffffff;
-        --line:rgba(0,0,0,.10);
-        --text:#0b0d10;
-        --muted:rgba(0,0,0,.65);
-        --muted2:rgba(0,0,0,.45);
-        --shadow: 0 12px 30px rgba(0,0,0,.10);
-      }
+
+    body {
+      background: #f4f4f4;
+      padding: 15px;
+      color: #222;
     }
-    *{box-sizing:border-box}
-    body{
-      margin:0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue";
-      background: radial-gradient(1200px 600px at 20% -10%, rgba(125,211,252,.20), transparent 50%),
-                  radial-gradient(900px 500px at 90% 0%, rgba(251,113,133,.18), transparent 55%),
-                  var(--bg);
-      color:var(--text);
+
+    .container {
+      max-width: 700px;
+      margin: auto;
     }
-    .wrap{max-width:720px;margin:0 auto;padding:18px 14px 34px}
-    header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 0 14px}
-    h1{font-size:18px;margin:0 0 4px}
-    .sub{color:var(--muted);font-size:13px;line-height:1.35}
-    .pill{
-      display:inline-flex;align-items:center;gap:8px;
-      padding:8px 10px;border:1px solid var(--line);
-      border-radius:999px;background:rgba(255,255,255,.04);
-      color:var(--muted);font-size:12px;white-space:nowrap
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
     }
-    .grid{display:grid;grid-template-columns:1fr;gap:12px}
-    .card{
-      background:rgba(255,255,255,.04);
-      border:1px solid var(--line);
-      border-radius:var(--r);
-      box-shadow:var(--shadow);
-      padding:14px;
-      backdrop-filter: blur(10px);
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 14px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-    .btn{
-      appearance:none;border:1px solid var(--line);
-      background:rgba(255,255,255,.06);
-      color:var(--text);
-      padding:12px 12px;border-radius:14px;
-      font-weight:700;cursor:pointer;
-      display:inline-flex;align-items:center;justify-content:center;gap:10px;
-      flex:1; min-width: 160px;
-      transition: transform .06s ease, background .2s ease;
-      user-select:none;
+
+    input, select, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 16px;
     }
-    .btn:active{transform:scale(.99)}
-    .btn.primary{border-color:rgba(125,211,252,.45); background:rgba(125,211,252,.12)}
-    .btn.danger{border-color:rgba(251,113,133,.50); background:rgba(251,113,133,.12)}
-    .btn.ghost{flex:0; min-width:auto; padding:10px 12px; font-weight:650; color:var(--muted)}
-    .big{
-      font-size:28px;font-weight:900;letter-spacing:-.02em;margin:6px 0 2px
+
+    button {
+      background: #0088cc;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
     }
-    .muted{color:var(--muted);font-size:13px}
-    .muted2{color:var(--muted2);font-size:12px}
-    .sep{height:1px;background:var(--line);margin:12px 0}
-    .kvs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .kv{padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
-    .kv .k{font-size:12px;color:var(--muted)}
-    .kv .v{font-size:16px;font-weight:850;margin-top:2px}
-    .list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-    .item{
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
-      padding:10px 12px;border:1px solid var(--line);border-radius:14px;
-      background:rgba(255,255,255,.03);
+
+    button:hover {
+      opacity: 0.9;
     }
-    .item b{font-size:13px}
-    .tag{
-      font-size:12px;color:var(--muted);
-      padding:6px 10px;border-radius:999px;border:1px solid var(--line);
-      background:rgba(255,255,255,.03);
-      white-space:nowrap;
+
+    .employee {
+      padding: 12px;
+      border-radius: 10px;
+      background: #fafafa;
+      border: 1px solid #eee;
+      margin-top: 10px;
     }
-    .tag.ok{border-color:rgba(52,211,153,.35); background:rgba(52,211,153,.10); color:rgba(52,211,153,1)}
-    .tag.bad{border-color:rgba(251,113,133,.45); background:rgba(251,113,133,.10); color:rgba(251,113,133,1)}
-    .field{
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
-      padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);
+
+    .employee h3 {
+      margin-bottom: 8px;
     }
-    input[type="number"]{
-      width:90px; padding:10px 10px; border-radius:12px;
-      border:1px solid var(--line); background:rgba(255,255,255,.04);
-      color:var(--text); font-weight:800; text-align:center;
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
     }
-    .toast{
-      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
-      padding:10px 12px; border-radius:14px;
-      background:rgba(0,0,0,.70); color:#fff;
-      border:1px solid rgba(255,255,255,.18);
-      box-shadow: 0 12px 30px rgba(0,0,0,.35);
-      font-size:13px; opacity:0; pointer-events:none;
-      transition: opacity .2s ease, transform .2s ease;
+
+    .delete {
+      background: #e53935;
     }
-    .toast.show{opacity:1; transform:translateX(-50%) translateY(-6px)}
-    footer{margin-top:10px;color:var(--muted2);font-size:12px;text-align:center}
-    .dangerText{color:var(--danger); font-weight:800}
-    .okText{color:var(--ok); font-weight:800}
+
+    .schedule {
+      margin-top: 10px;
+      padding: 10px;
+      background: #eef6ff;
+      border-radius: 8px;
+    }
+
+    .topbar {
+      margin-bottom: 15px;
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+    }
+
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>Календарь месячных</h1>
-        <div class="sub">Супер-просто: отметь “началось/закончилось” и смотри прогноз. Данные только у тебя на телефоне.</div>
-      </div>
-      <div class="pill" id="statusPill">● загрузка…</div>
-    </header>
 
-    <div class="grid">
-      <section class="card">
-        <div class="row">
-          <button class="btn primary" id="btnStart">Началось</button>
-          <button class="btn danger" id="btnEnd">Закончилось</button>
-          <button class="btn ghost" id="btnReset" title="Сбросить все данные">Сброс</button>
-        </div>
+<div class="container">
 
-        <div class="sep"></div>
+  <div class="topbar" id="userInfo"></div>
 
-        <div class="kvs">
-          <div class="kv">
-            <div class="k">Сегодня</div>
-            <div class="v" id="today">—</div>
-            <div class="muted2" id="todayDow">—</div>
-          </div>
-          <div class="kv">
-            <div class="k">Статус</div>
-            <div class="v" id="statusText">—</div>
-            <div class="muted2" id="statusHint">—</div>
-          </div>
-        </div>
+  <h1>График сотрудников</h1>
 
-        <div class="sep"></div>
+  <div class="card">
+    <h2>Добавить сотрудника</h2>
 
-        <div class="kvs">
-          <div class="kv">
-            <div class="k">Следующие (прогноз)</div>
-            <div class="v" id="nextPred">—</div>
-            <div class="muted2" id="nextPredHint">—</div>
-          </div>
-          <div class="kv">
-            <div class="k">Средний цикл</div>
-            <div class="v" id="avgCycle">—</div>
-            <div class="muted2" id="avgCycleHint">—</div>
-          </div>
-        </div>
-      </section>
+    <input type="text" id="name" placeholder="Имя сотрудника" />
 
-      <section class="card">
-        <div class="row" style="justify-content:space-between">
-          <b>Настройки</b>
-          <span class="muted2">можно не трогать</span>
-        </div>
+    <select id="shift">
+      <option value="09:00 - 18:00">09:00 - 18:00</option>
+      <option value="10:00 - 19:00">10:00 - 19:00</option>
+      <option value="Ночной">Ночная смена</option>
+      <option value="Выходной">Выходной</option>
+    </select>
 
-        <div style="height:10px"></div>
+    <input type="date" id="date" />
 
-        <div class="field">
-          <div>
-            <div style="font-weight:850">Длина цикла (дней)</div>
-            <div class="muted2">если данных мало — используем это</div>
-          </div>
-          <input type="number" id="cycleLen" min="15" max="60" step="1" />
-        </div>
-
-        <div style="height:10px"></div>
-
-        <div class="field">
-          <div>
-            <div style="font-weight:850">Длина месячных (дней)</div>
-            <div class="muted2">для подсказок, если ещё нет истории</div>
-          </div>
-          <input type="number" id="periodLen" min="1" max="14" step="1" />
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="row" style="justify-content:space-between">
-          <b>История</b>
-          <span class="muted2" id="countText">—</span>
-        </div>
-
-        <div class="list" id="list"></div>
-      </section>
-
-      <footer>
-        Подсказка: для GitHub Pages файл должен называться <b>index.html</b> и лежать в корне репозитория.
-      </footer>
-    </div>
+    <button onclick="addEmployee()">Добавить</button>
   </div>
 
-  <div class="toast" id="toast">Готово</div>
+  <div class="card">
+    <h2>Список сотрудников</h2>
+    <div id="employeeList"></div>
+  </div>
 
-  <script>
-    // ====== storage ======
-    const KEY = "period_simple_v1";
-    const DEFAULTS = { cycleLen: 28, periodLen: 5, periods: [] };
+</div>
 
-    function load(){
-      try{
-        const raw = localStorage.getItem(KEY);
-        if(!raw) return structuredClone(DEFAULTS);
-        const data = JSON.parse(raw);
-        return {
-          cycleLen: clampInt(data.cycleLen ?? DEFAULTS.cycleLen, 15, 60),
-          periodLen: clampInt(data.periodLen ?? DEFAULTS.periodLen, 1, 14),
-          periods: Array.isArray(data.periods) ? data.periods : []
-        };
-      }catch(e){
-        return structuredClone(DEFAULTS);
-      }
-    }
-    function save(){
-      localStorage.setItem(KEY, JSON.stringify(state));
-    }
+<script>
 
-    let state = load();
+  const tg = window.Telegram.WebApp;
+  tg.expand();
 
-    // ====== helpers ======
-    function clampInt(v, min, max){
-      v = parseInt(v, 10);
-      if(Number.isNaN(v)) v = min;
-      return Math.max(min, Math.min(max, v));
-    }
-    function pad2(n){ return String(n).padStart(2,"0"); }
-    function toISODate(d){
-      return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
-    }
-    function fromISODate(s){
-      // safe parse as local date
-      const [y,m,d] = s.split("-").map(n => parseInt(n,10));
-      return new Date(y, (m-1), d, 12, 0, 0, 0);
-    }
-    function formatRU(iso){
-      const d = fromISODate(iso);
-      return d.toLocaleDateString("ru-RU", { day:"2-digit", month:"long", year:"numeric" });
-    }
-    function addDays(iso, days){
-      const d = fromISODate(iso);
-      d.setDate(d.getDate() + days);
-      return toISODate(d);
-    }
-    function diffDays(aISO, bISO){
-      // b - a in days
-      const a = fromISODate(aISO).getTime();
-      const b = fromISODate(bISO).getTime();
-      const ms = b - a;
-      return Math.round(ms / (1000*60*60*24));
-    }
-    function showToast(msg){
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      setTimeout(()=>t.classList.remove("show"), 1600);
+  const user = tg.initDataUnsafe?.user;
+
+  if (user) {
+    document.getElementById('userInfo').innerHTML = `👋 ${user.first_name}`;
+  }
+
+  let employees = JSON.parse(localStorage.getItem('employees')) || [];
+
+  function saveEmployees() {
+    localStorage.setItem('employees', JSON.stringify(employees));
+  }
+
+  function renderEmployees() {
+    const list = document.getElementById('employeeList');
+    list.innerHTML = '';
+
+    if (employees.length === 0) {
+      list.innerHTML = '<p>Сотрудников пока нет</p>';
+      return;
     }
 
-    // ====== domain logic ======
-    function getLast(){
-      if(state.periods.length === 0) return null;
-      return state.periods[state.periods.length - 1];
-    }
-    function isOpen(p){ return p && !p.end; }
+    employees.forEach((emp, index) => {
+      const div = document.createElement('div');
+      div.className = 'employee';
 
-    function averageCycleLen(){
-      // average of differences between start dates
-      const starts = state.periods.map(p => p.start).filter(Boolean);
-      if(starts.length < 2) return null;
-      let sum = 0, count = 0;
-      for(let i=1;i<starts.length;i++){
-        const d = diffDays(starts[i-1], starts[i]);
-        if(d > 0 && d <= 90){ sum += d; count++; }
-      }
-      if(count === 0) return null;
-      return Math.round(sum / count);
-    }
+      div.innerHTML = `
+        <h3>${emp.name}</h3>
 
-    function averagePeriodLen(){
-      // average of (end-start)+1
-      const closed = state.periods.filter(p => p.start && p.end);
-      if(closed.length < 1) return null;
-      let sum = 0, count = 0;
-      for(const p of closed){
-        const d = diffDays(p.start, p.end);
-        if(d >= 0 && d <= 20){ sum += (d + 1); count++; }
-      }
-      if(count === 0) return null;
-      return Math.round(sum / count);
-    }
+        <div class="schedule">
+          📅 ${emp.date}<br>
+          🕒 ${emp.shift}
+        </div>
 
-    function predictNextStart(){
-      const last = getLast();
-      if(!last) return null;
+        <div class="actions">
+          <button onclick="editEmployee(${index})">Изменить</button>
+          <button class="delete" onclick="deleteEmployee(${index})">Удалить</button>
+        </div>
+      `;
 
-      const avgCycle = averageCycleLen();
-      const base = avgCycle ?? state.cycleLen;
+      list.appendChild(div);
+    });
+  }
 
-      // next start is last start + cycle length
-      return addDays(last.start, base);
+  function addEmployee() {
+    const name = document.getElementById('name').value.trim();
+    const shift = document.getElementById('shift').value;
+    const date = document.getElementById('date').value;
+
+    if (!name || !date) {
+      alert('Заполни все поля');
+      return;
     }
 
-    // ====== UI ======
-    const elToday = document.getElementById("today");
-    const elTodayDow = document.getElementById("todayDow");
-    const elStatusText = document.getElementById("statusText");
-    const elStatusHint = document.getElementById("statusHint");
-    const elNextPred = document.getElementById("nextPred");
-    const elNextPredHint = document.getElementById("nextPredHint");
-    const elAvgCycle = document.getElementById("avgCycle");
-    const elAvgCycleHint = document.getElementById("avgCycleHint");
-    const elList = document.getElementById("list");
-    const elCountText = document.getElementById("countText");
-    const elStatusPill = document.getElementById("statusPill");
+    employees.push({
+      name,
+      shift,
+      date
+    });
 
-    const inputCycle = document.getElementById("cycleLen");
-    const inputPeriod = document.getElementById("periodLen");
+    saveEmployees();
+    renderEmployees();
 
-    function render(){
-      // today
-      const now = new Date();
-      const todayISO = toISODate(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12));
-      elToday.textContent = now.toLocaleDateString("ru-RU", { day:"2-digit", month:"long" });
-      elTodayDow.textContent = now.toLocaleDateString("ru-RU", { weekday:"long" });
+    document.getElementById('name').value = '';
+    document.getElementById('date').value = '';
 
-      // settings inputs
-      inputCycle.value = state.cycleLen;
-      inputPeriod.value = state.periodLen;
+    tg.HapticFeedback.notificationOccurred('success');
+  }
 
-      // status
-      const last = getLast();
-      const open = isOpen(last);
-      if(open){
-        elStatusText.innerHTML = `<span class="dangerText">Идут</span>`;
-        elStatusHint.textContent = `Началось: ${formatRU(last.start)}`;
-        elStatusPill.textContent = "● идут";
-        elStatusPill.style.color = "rgba(251,113,133,1)";
-      }else{
-        elStatusText.innerHTML = `<span class="okText">Не идут</span>`;
-        if(last){
-          elStatusHint.textContent = `Последние: ${formatRU(last.start)}${last.end ? " — " + formatRU(last.end) : ""}`;
-        }else{
-          elStatusHint.textContent = "Нет записей — нажми «Началось»";
-        }
-        elStatusPill.textContent = "● спокойно";
+  function deleteEmployee(index) {
+    if (confirm('Удалить сотрудника?')) {
+      employees.splice(index, 1);
+      saveEmployees();
+      renderEmployees();
+
+      tg.HapticFeedback.notificationOccurred('warning');
+    }
+  }
+
+  function editEmployee(index) {
+    const emp = employees[index];
+
+    const newName = prompt('Имя сотрудника', emp.name);
+    if (newName === null) return;
+
+    const newShift = prompt('Смена', emp.shift);
+    if (newShift === null) return;
+
+    const newDate = prompt('Дата YYYY-MM-DD', emp.date);
+    if (newDate === null) return;
+
+    employees[index] = {
+      name: newName,
+      shift: newShift,
+      date: newDate
+    };
+
+    saveEmployees();
+    renderEmployees();
+
+    tg.HapticFeedback.notificationOccurred('success');
+  }
+
+  renderEmployees();
+
+</script>
+
+</body>
+</html>
